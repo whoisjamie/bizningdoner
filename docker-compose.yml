@@ -1,0 +1,44 @@
+name: bizningdoner-dev
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bizningdoner
+      POSTGRES_PASSWORD: bizningdoner_dev
+      POSTGRES_DB: bizningdoner
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - bizningdoner_dev_postgres_data:/var/lib/postgresql/data
+    networks: [bizningdoner_dev_net]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bizningdoner -d bizningdoner"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6381:6379"
+    volumes:
+      - bizningdoner_dev_redis_data:/data
+    networks: [bizningdoner_dev_net]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  bizningdoner_dev_postgres_data:
+    name: bizningdoner_dev_postgres_data
+  bizningdoner_dev_redis_data:
+    name: bizningdoner_dev_redis_data
+
+networks:
+  bizningdoner_dev_net:
+    name: bizningdoner_dev_net
